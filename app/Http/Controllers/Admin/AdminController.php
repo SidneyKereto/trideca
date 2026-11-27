@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Parcel;
+use App\Models\Role;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules;
+
+class AdminController extends Controller
+{
+    public function dashboard()
+    {
+        $counts = Parcel::selectRaw('status, count(*) c')->groupBy('status')->pluck('c', 'status');
+        $stats = [
+            'users' => User::count(),
+            'parcels' => Parcel::count(),
+            'approved' => Parcel::where('status', 'Approved')->count(),
+            'pending' => Parcel::where('status', 'Pending')->count(),
+        ];
+
+        return view('admin.dashboard', compact('counts', 'stats'));
+    }
+
+    public function users()
+    {
+        $users = User::with('role')->latest()->get();
+
+        return view('admin.users', compact('users'));
+    }
+
+    public function setStatus(Request $r, User $user)
+    {
+        $data = $r->validate([
+            'status' => 'required|in:Active,Suspended',
+        ]);
+
+        $user->update(['status' => $data['status']]);
+
+        return back()->with('status', $user->name . ' is now ' . $data['status'] . '.');
+    }
+
+    public function createOfficer()
+    {
+        $roles = Role::whereIn('name', ['Verification Officer', 'Super Admin'])->get();
+
+        return view('admin.create-officer', compact('roles'));
+    }
+
+    public function storeOfficer(Request $r)
+    {
+        $data = $r->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
+            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'role_id' => ['required', 'exists:roles,id'],
+            'phone' => ['nullable', 'string', 'max:20'],
+        ]);
+
+        User::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => Hash::make($data['password']),
+            'role_id' => $data['role_id'],
+            'phone' => $data['phone'] ?? null,
+            'status' => 'Active',
+        ]);
+
+        return redirect()->route('admin.users')->with('status', 'Officer account created.');
+    }
+}

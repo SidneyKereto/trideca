@@ -1,0 +1,1 @@
+<img src="{{ asset('images/Trideca Logo.svg') }}" alt="Trideca Logo" {{ $attributes->merge(['class' => 'h-9 w-auto']) }}>
