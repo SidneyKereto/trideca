@@ -1,85 +1,186 @@
 <x-app-layout>
-    <div class="py-8">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            {{ __('Parcel Details & Audit Report') }}
+        </h2>
+    </x-slot>
 
-                <!-- Photo Gallery Block -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                    @forelse($parcel->photos as $photo)
-                        <img src="{{ asset('storage/' . $photo->file_path) }}" 
-                             alt="{{ $parcel->title }}" 
-                             class="w-full h-56 object-cover rounded-lg shadow-sm border border-gray-200">
-                    @empty
-                        <div class="w-full h-48 bg-gray-100 flex items-center justify-center rounded-lg text-gray-400 col-span-3">
-                            No parcel photos uploaded by seller.
-                        </div>
-                    @endforelse
+    <div class="py-8 bg-gray-50 min-h-screen" x-data="{ activeImage: null }">
+        <div class="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-6">
+
+            <div class="bg-white overflow-hidden shadow-sm rounded-xl border border-gray-200 p-6 md:p-8 space-y-6">
+
+                <!-- 1. Strict Small Horizontal Filmstrip Tray (96px x 96px Thumbnail Strips) -->
+                <div>
+                    <h2 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
+                        Parcel Media Gallery (Click thumbnail to expand)
+                    </h2>
+                    
+                    <div class="flex items-center space-x-3 overflow-x-auto p-2 bg-gray-100 rounded-lg border border-gray-200" style="min-height: 112px; max-height: 120px;">
+                        @if($parcel->photos->count() > 0)
+                            @foreach($parcel->photos as $photo)
+                                <div class="relative group cursor-pointer overflow-hidden rounded-md border-2 border-gray-800 bg-gray-900 shadow-sm"
+                                     style="width: 96px; height: 96px; min-width: 96px; flex-shrink: 0;"
+                                     @click="activeImage = '{{ asset('storage/' . $photo->file_path) }}'">
+                                    <img src="{{ asset('storage/' . $photo->file_path) }}" 
+                                         alt="{{ $parcel->title }}" 
+                                         style="width: 96px; height: 96px; object-fit: cover;"
+                                         class="group-hover:scale-105 transition duration-200">
+                                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                                        <span class="text-white text-[10px] font-bold bg-black/80 px-1.5 py-0.5 rounded">🔍 View</span>
+                                    </div>
+                                </div>
+                            @endforeach
+                        @else
+                            <div class="w-full h-16 bg-white flex items-center justify-center rounded text-gray-400 text-xs font-medium border border-dashed border-gray-300">
+                                No site photos uploaded by seller for this parcel.
+                            </div>
+                        @endif
+                    </div>
                 </div>
 
-                <!-- Parcel Header & Details -->
-                <span class="inline-block bg-green-100 text-green-800 text-xs font-semibold px-2.5 py-0.5 rounded">VERIFIED</span>
-                <h1 class="text-2xl font-bold mt-2">{{ $parcel->title }}</h1>
-                <p class="text-gray-600">{{ $parcel->county }} &middot; {{ $parcel->location_description }}</p>
-                <p class="mt-4 text-lg font-semibold">KES {{ number_format($parcel->price, 2) }}</p>
-                <p>{{ number_format($parcel->size_acres, 2) }} acres &middot; Parcel No. {{ $parcel->parcel_number }}</p>
+                <!-- Lightbox Modal for Expanded Photo Viewing -->
+                <div x-show="activeImage" 
+                     x-cloak
+                     @click.self="activeImage = null"
+                     @keydown.escape.window="activeImage = null"
+                     class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+                     x-transition:enter="transition ease-out duration-200"
+                     x-transition:enter-start="opacity-0"
+                     x-transition:enter-end="opacity-100"
+                     x-transition:leave="transition ease-in duration-150"
+                     x-transition:leave-start="opacity-100"
+                     x-transition:leave-end="opacity-0">
+                    
+                    <div class="relative max-w-4xl w-full max-h-[90vh] flex flex-col items-center">
+                        <button @click="activeImage = null" class="absolute -top-10 right-0 text-white font-bold text-sm bg-gray-800/80 hover:bg-gray-700 px-3 py-1 rounded-lg">
+                            ✕ Close (ESC)
+                        </button>
+                        
+                        <img :src="activeImage" class="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl border border-gray-700">
+                    </div>
+                </div>
 
-                @if($parcel->description)
-                    <p class="mt-4 text-gray-700">{{ $parcel->description }}</p>
-                @endif
+                <!-- 2. Header & Key Parcel Attributes -->
+                <div class="border-t border-gray-200 pt-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="bg-green-100 text-green-900 text-xs font-extrabold px-3 py-1 rounded border border-green-400 shadow-sm uppercase tracking-wider" style="font-weight: 900;">
+                            VERIFIED PARCEL
+                        </span>
+                        
+                        <span class="text-xs text-gray-500">
+                            Published: {{ $parcel->published_at?->format('M d, Y') ?? 'Recently' }}
+                        </span>
+                    </div>
 
-                <p class="text-sm text-gray-500 mt-2">Published {{ $parcel->published_at?->format('M d, Y') }}</p>
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight" style="font-weight: 800;">
+                            {{ $parcel->title }}
+                        </h1>
+                        <p class="text-sm text-gray-600 mt-1 font-medium">
+                            📍 {{ $parcel->location_description }}, {{ $parcel->county }} County
+                        </p>
+                    </div>
 
-                <!-- Optional Google Maps Location -->
+                    <!-- Key Metrics Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-gray-50 p-4 rounded-xl border border-gray-200">
+                        <div>
+                            <span class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Asking Price</span>
+                            <span class="text-xl font-black text-gray-900" style="font-weight: 900;">KES {{ number_format($parcel->price, 2) }}</span>
+                        </div>
+                        <div>
+                            <span class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Land Area</span>
+                            <span class="text-base font-bold text-gray-800">{{ number_format($parcel->size_acres, 2) }} Acres</span>
+                        </div>
+                        <div>
+                            <span class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">Land Reference (LR)</span>
+                            <span class="text-base font-bold text-blue-700">{{ $parcel->parcel_number }}</span>
+                        </div>
+                    </div>
+
+                    @if($parcel->description)
+                        <div class="space-y-1">
+                            <h3 class="text-xs font-bold text-gray-700 uppercase tracking-wider">Property Description</h3>
+                            <p class="text-xs text-gray-700 leading-relaxed bg-gray-50 p-4 rounded-lg border border-gray-200">
+                                {{ $parcel->description }}
+                            </p>
+                        </div>
+                    @endif
+                </div>
+
+                <!-- 3. Google Maps Integration -->
                 @if($parcel->latitude && config('services.google_maps_key'))
-                    <div id="map" style="height:300px" class="mt-6 rounded"></div>
-                    <script>
-                        function initMap(){
-                            const p = {lat: {{ $parcel->latitude }}, lng: {{ $parcel->longitude }}};
-                            const m = new google.maps.Map(document.getElementById('map'), {zoom: 15, center: p});
-                            new google.maps.Marker({position: p, map: m});
-                        }
-                    </script>
-                    <script async src="https://maps.googleapis.com/maps/api/js?key={{ config('services.google_maps_key') }}&callback=initMap"></script>
-                @endif
-
-                <!-- Verification Audit Report -->
-                @if($report)
-                    <div class="mt-6 border-t pt-4">
-                        <h2 class="font-bold">Verification report</h2>
-                        <p>Decision: <strong>{{ $report->decision }}</strong></p>
-                        <p class="text-sm text-gray-600">Verified by {{ $report->officer->name }} on {{ $report->created_at->format('M d, Y') }}</p>
-                        <p class="mt-2 text-gray-700">{{ $report->comments }}</p>
+                    <div class="border-t border-gray-200 pt-6 space-y-2">
+                        <h3 class="text-xs font-bold text-gray-700 uppercase tracking-wider">Geographic Location Map</h3>
+                        <div id="map" style="height:320px" class="w-full rounded-xl border border-gray-200 shadow-sm overflow-hidden"></div>
+                        <script>
+                            function initMap(){
+                                const p = {lat: {{ $parcel->latitude }}, lng: {{ $parcel->longitude }}};
+                                const m = new google.maps.Map(document.getElementById('map'), {zoom: 15, center: p});
+                                new google.maps.Marker({position: p, map: m});
+                            }
+                        </script>
+                        <script async src="https://maps.googleapis.com/maps/api/js?key={{ config('services.google_maps_key') }}&callback=initMap"></script>
                     </div>
                 @endif
 
-                <!-- Post-Approval Officer & Admin Takedown Controls -->
+                <!-- 4. Official Verification Audit Trail Report -->
+                @if($report)
+                    <div class="border-t border-gray-200 pt-6">
+                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-5 space-y-3">
+                            <div class="flex justify-between items-center border-b border-blue-200 pb-2">
+                                <h2 class="text-xs font-extrabold text-blue-900 uppercase tracking-wider flex items-center space-x-1">
+                                    <span>🛡️ Official Verification Audit Trail</span>
+                                </h2>
+                                <span class="bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase">
+                                    Status: {{ $report->decision }}
+                                </span>
+                            </div>
+
+                            <div class="text-xs text-gray-700 space-y-2">
+                                <p class="text-gray-600">
+                                    Verified by Certified Officer: <strong class="text-gray-900">{{ $report->officer->name }}</strong> on 
+                                    <strong class="text-gray-900">{{ $report->created_at->format('M d, Y') }}</strong>
+                                </p>
+                                
+                                <div class="bg-white p-3 rounded-lg border border-blue-100 text-xs text-gray-800 italic">
+                                    "{{ $report->comments }}"
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
+                <!-- 5. Administrative Post-Approval Takedown Controls -->
                 @auth
                     @if(in_array(auth()->user()->role->name, ['Verification Officer', 'Super Admin']))
-                        <div class="mt-8 pt-6 border-t border-red-200 bg-red-50 p-4 rounded-lg">
-                            <h3 class="font-bold text-red-900 text-sm uppercase tracking-wider mb-2">
-                                Administrative Takedown Controls
-                            </h3>
-                            <p class="text-xs text-red-700 mb-4">
-                                Use this action to unlist this parcel if unethical behavior, ownership disputes, or misrepresentation are detected after publication.
-                            </p>
+                        <div class="border-t border-red-200 pt-6">
+                            <div class="bg-red-50 border border-red-200 p-5 rounded-xl space-y-3">
+                                <h3 class="font-bold text-red-900 text-xs uppercase tracking-wider">
+                                    Administrative Takedown & Governance Controls
+                                </h3>
+                                <p class="text-xs text-red-700">
+                                    Use this action to unlist this parcel if ownership disputes, document misrepresentation, or legal claims arise after publication.
+                                </p>
 
-                            <form action="{{ route('officer.decide', $parcel) }}" method="POST" onsubmit="return confirm('Revoke approval and immediately take down this listing from the public marketplace?');" class="space-y-3">
-                                @csrf
-                                <input type="hidden" name="decision" value="Rejected">
+                                <form action="{{ route('officer.decide', $parcel) }}" method="POST" onsubmit="return confirm('Revoke approval and immediately take down this listing from the public marketplace?');" class="space-y-3 pt-2">
+                                    @csrf
+                                    <input type="hidden" name="decision" value="Rejected">
 
-                                <div>
-                                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">
-                                        Reason for Post-Approval Revocation / Unlisting *
-                                    </label>
-                                    <textarea name="comments" rows="3" class="w-full rounded-md border-red-300 text-sm shadow-sm focus:border-red-500 focus:ring-red-500" required placeholder="State specific audit finding, dispute, or violation..."></textarea>
-                                </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-red-900 uppercase mb-1">
+                                            Reason for Listing Revocation / Takedown *
+                                        </label>
+                                        <textarea name="comments" rows="3" class="w-full text-xs rounded-md border-red-300 shadow-sm focus:border-red-500 focus:ring-red-500" required placeholder="State specific audit finding, dispute, or violation..."></textarea>
+                                    </div>
 
-                                <div class="flex justify-end">
-                                    <button type="submit" class="bg-red-600 text-white text-xs uppercase font-bold px-4 py-2 rounded hover:bg-red-700 transition">
-                                        Revoke Approval & Take Down Listing
-                                    </button>
-                                </div>
-                            </form>
+                                    <div class="flex justify-end">
+                                        <button type="submit" class="bg-red-700 hover:bg-red-800 text-white text-xs font-bold px-4 py-2 rounded-lg transition shadow-sm uppercase tracking-wider">
+                                            Revoke Approval & Take Down Listing
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
                         </div>
                     @endif
                 @endauth

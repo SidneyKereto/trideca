@@ -18,6 +18,34 @@
         <div class="min-h-screen bg-gray-100">
             @include('layouts.navigation')
 
+            <!-- Global Broadcast System Announcement Banner -->
+            @php
+                $activeAnnouncement = \App\Models\SystemAnnouncement::where('is_active', true)->latest()->first();
+            @endphp
+
+            @if($activeAnnouncement)
+                <div class="w-full text-white text-xs font-bold py-2.5 px-4 shadow-sm border-b transition flex items-center justify-between
+                    {{ $activeAnnouncement->type === 'danger' ? 'bg-red-700 border-red-800' : ($activeAnnouncement->type === 'warning' ? 'bg-yellow-600 border-yellow-700 text-gray-900' : 'bg-blue-800 border-blue-900') }}">
+                    
+                    <div class="max-w-7xl mx-auto flex items-center space-x-2">
+                        <span>📢</span>
+                        <span>{{ $activeAnnouncement->message }}</span>
+                    </div>
+
+                    @auth
+                        @if(auth()->user()->role->name === 'Super Admin')
+                            <form action="{{ route('admin.announcements.dismiss', $activeAnnouncement) }}" method="POST" class="inline shrink-0">
+                                @csrf 
+                                @method('PATCH')
+                                <button type="submit" class="text-[10px] bg-black/20 hover:bg-black/40 text-white px-2 py-0.5 rounded border border-white/30 uppercase tracking-wider">
+                                    Dismiss Notice
+                                </button>
+                            </form>
+                        @endif
+                    @endauth
+                </div>
+            @endif
+
             <!-- Page Heading -->
             @isset($header)
                 <header class="bg-white shadow">

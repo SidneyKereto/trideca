@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Parcel;
 use App\Models\Role;
+use App\Models\SystemAnnouncement;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -22,8 +23,9 @@ class AdminController extends Controller
             'approved' => Parcel::where('status', 'Approved')->count(),
             'pending' => Parcel::where('status', 'Pending')->count(),
         ];
+        $activeAnnouncement = SystemAnnouncement::where('is_active', true)->latest()->first();
 
-        return view('admin.dashboard', compact('counts', 'stats'));
+        return view('admin.dashboard', compact('counts', 'stats', 'activeAnnouncement'));
     }
 
     public function users()
@@ -88,5 +90,31 @@ class AdminController extends Controller
         ]);
 
         return redirect()->route('admin.users')->with('status', 'Officer account created.');
+    }
+
+    public function storeAnnouncement(Request $request)
+    {
+        $request->validate([
+            'message' => 'required|string|max:500',
+            'type' => 'required|in:info,warning,danger',
+        ]);
+
+        SystemAnnouncement::where('is_active', true)->update(['is_active' => false]);
+
+        SystemAnnouncement::create([
+            'message' => $request->message,
+            'type' => $request->type,
+            'is_active' => true,
+            'created_by' => auth()->id(),
+        ]);
+
+        return back()->with('status', 'Platform announcement broadcasted successfully!');
+    }
+
+    public function dismissAnnouncement(SystemAnnouncement $announcement)
+    {
+        $announcement->update(['is_active' => false]);
+
+        return back()->with('status', 'Announcement deactivated.');
     }
 }

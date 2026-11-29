@@ -15,30 +15,40 @@
                     <x-nav-link :href="route('home')" :active="request()->routeIs('home')">
                         {{ __('Marketplace') }}
                     </x-nav-link>
+
+                    <x-nav-link :href="route('how-it-works')" :active="request()->routeIs('how-it-works')">
+                        {{ __('How It Works') }}
+                    </x-nav-link>
+
                     @auth
                         <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                             {{ __('Dashboard') }}
                         </x-nav-link>
+
                         @if(auth()->user()->role->name === 'Buyer')
                             <x-nav-link :href="route('buyer.saved')" :active="request()->routeIs('buyer.saved')">
                                 {{ __('Saved Parcels') }}
                             </x-nav-link>
                         @endif
+
                         @if(auth()->user()->role->name === 'Seller')
                             <x-nav-link :href="route('seller.parcels.index')" :active="request()->routeIs('seller.parcels.*')">
                                 {{ __('My Parcels') }}
                             </x-nav-link>
                         @endif
+
                         @if(auth()->user()->role->name === 'Verification Officer')
                             <x-nav-link :href="route('officer.queue')" :active="request()->routeIs('officer.*')">
                                 {{ __('Review Queue') }}
                             </x-nav-link>
                         @endif
+
                         @if(auth()->user()->role->name === 'Super Admin')
                             <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.*')">
                                 {{ __('Admin') }}
                             </x-nav-link>
                         @endif
+
                         <x-nav-link :href="route('notifications.index')" :active="request()->routeIs('notifications.*')">
                             {{ __('Notifications') }}
                         </x-nav-link>
@@ -46,7 +56,7 @@
                 </div>
             </div>
 
-            <!-- Settings Dropdown -->
+            <!-- Settings Dropdown / Guest Auth Links -->
             <div class="hidden sm:flex sm:items-center sm:ms-6">
                 @auth
                     <x-dropdown align="right" width="48">
@@ -80,8 +90,8 @@
                         </x-slot>
                     </x-dropdown>
                 @else
-                    <a href="{{ route('login') }}" class="text-sm text-gray-600 hover:text-gray-900 underline">Log in</a>
-                    <a href="{{ route('register') }}" class="ms-4 text-sm text-gray-600 hover:text-gray-900 underline">Register</a>
+                    <a href="{{ route('login') }}" class="text-sm font-semibold text-gray-600 hover:text-gray-900 transition">Log in</a>
+                    <a href="{{ route('register') }}" class="ms-4 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2 rounded-md transition shadow-sm">Register</a>
                 @endauth
             </div>
 
@@ -103,6 +113,11 @@
             <x-responsive-nav-link :href="route('home')" :active="request()->routeIs('home')">
                 {{ __('Marketplace') }}
             </x-responsive-nav-link>
+
+            <x-responsive-nav-link :href="route('how-it-works')" :active="request()->routeIs('how-it-works')">
+                {{ __('How It Works') }}
+            </x-responsive-nav-link>
+
             @auth
                 <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                     {{ __('Dashboard') }}

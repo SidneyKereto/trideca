@@ -10,6 +10,7 @@ use App\Http\Controllers\Seller\ParcelController as SellerParcel;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicParcelController::class, 'index'])->name('home');
+Route::view('/how-it-works', 'how-it-works')->name('how-it-works');
 Route::get('/parcels/{parcel}', [PublicParcelController::class, 'show'])->name('parcels.show');
 
 Route::get('/dashboard', function () {
@@ -48,6 +49,10 @@ Route::middleware(['auth', 'role:Super Admin'])->prefix('admin')->name('admin.')
     Route::get('officers/create', [AdminController::class, 'createOfficer'])->name('officers.create');
     Route::post('officers', [AdminController::class, 'storeOfficer'])->name('officers.store');
     Route::delete('parcels/{parcel}', [AdminController::class, 'destroyParcel'])->name('parcels.destroy');
+
+    // System Broadcast Announcement Routes
+    Route::post('announcements', [AdminController::class, 'storeAnnouncement'])->name('announcements.store');
+    Route::patch('announcements/{announcement}/dismiss', [AdminController::class, 'dismissAnnouncement'])->name('announcements.dismiss');
 });
 
 Route::middleware('auth')->group(function () {
