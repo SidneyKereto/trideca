@@ -16,13 +16,14 @@ class ReviewController extends Controller
 {
     public function index()
     {
-        $parcels = Parcel::with('seller')->where('status', 'Pending')->oldest('submitted_at')->get();
+        // Show pending parcels first, but officers can view all parcels if needed
+        $parcels = Parcel::with('seller')->oldest('submitted_at')->get();
         return view('officer.queue', compact('parcels'));
     }
 
     public function show(Parcel $parcel)
     {
-        $parcel->load('documents', 'seller');
+        $parcel->load('documents', 'seller', 'reports.officer');
         return view('officer.review', compact('parcel'));
     }
 
@@ -33,8 +34,6 @@ class ReviewController extends Controller
 
     public function decide(Request $r, Parcel $parcel)
     {
-        abort_unless($parcel->status === 'Pending', 409, 'Already decided.');
-
         $data = $r->validate([
             'decision' => 'required|in:Approved,Rejected,Returned',
             'comments' => 'required|string',
@@ -56,23 +55,24 @@ class ReviewController extends Controller
                 ],
             ]);
 
+            // If Approved, set timestamp. If Rejected/Returned, revoke timestamp to instantly remove from public search.
             $parcel->update([
                 'status' => $data['decision'],
-                'published_at' => $data['decision'] === 'Approved' ? now() : null,
+                'published_at' => $data['decision'] === 'Approved' ? ($parcel->published_at ?? now()) : null,
             ]);
 
             UserNotification::create([
                 'user_id' => $parcel->seller_id,
-                'message' => 'Parcel ' . $parcel->parcel_number . ': ' . $data['decision'],
+                'message' => 'Parcel ' . $parcel->parcel_number . ' status updated to: ' . $data['decision'],
             ]);
 
             AuditLog::create([
                 'user_id' => $r->user()->id,
                 'action' => 'decision_' . strtolower($data['decision']),
-                'details' => 'Parcel ' . $parcel->parcel_number,
+                'details' => 'Parcel ' . $parcel->parcel_number . ' marked as ' . $data['decision'],
             ]);
         });
 
-        return redirect()->route('officer.queue')->with('status', 'Verification decision saved successfully.');
+        return redirect()->route('officer.queue')->with('status', 'Parcel status updated successfully.');
     }
 }

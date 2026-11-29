@@ -73,10 +73,15 @@
                     <input type="file" name="identification" class="w-full border rounded p-1" required>
                 </div>
             </div>
+            <div class="mt-4">
+    <label class="block font-medium text-sm text-gray-700">Parcel Photos (Optional, up to 5 images)</label>
+    <input type="file" name="photos[]" multiple accept="image/*" class="w-full rounded border-gray-300 mt-1">
+</div>
 
             <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition">
                 Submit for Verification
             </button>
+
         </form>
     </div>
 </x-app-layout>

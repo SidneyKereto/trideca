@@ -25,6 +25,7 @@ Route::middleware(['auth', 'role:Seller'])->prefix('seller')->name('seller.')->g
     Route::get('parcels', [SellerParcel::class, 'index'])->name('parcels.index');
     Route::get('parcels/create', [SellerParcel::class, 'create'])->name('parcels.create');
     Route::post('parcels', [SellerParcel::class, 'store'])->name('parcels.store');
+    Route::delete('parcels/{parcel}', [SellerParcel::class, 'destroy'])->name('parcels.destroy');
 });
 
 Route::middleware(['auth', 'role:Verification Officer'])->prefix('officer')->name('officer.')->group(function () {
@@ -46,6 +47,7 @@ Route::middleware(['auth', 'role:Super Admin'])->prefix('admin')->name('admin.')
     Route::patch('users/{user}/status', [AdminController::class, 'setStatus'])->name('users.status');
     Route::get('officers/create', [AdminController::class, 'createOfficer'])->name('officers.create');
     Route::post('officers', [AdminController::class, 'storeOfficer'])->name('officers.store');
+    Route::delete('parcels/{parcel}', [AdminController::class, 'destroyParcel'])->name('parcels.destroy');
 });
 
 Route::middleware('auth')->group(function () {

@@ -31,4 +31,9 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    public function parcels()
+    {
+        return $this->hasMany(Parcel::class, 'seller_id');
+    }
 }
+

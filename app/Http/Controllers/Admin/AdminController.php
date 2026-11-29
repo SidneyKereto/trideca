@@ -8,6 +8,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules;
 
 class AdminController extends Controller
@@ -41,6 +42,23 @@ class AdminController extends Controller
         $user->update(['status' => $data['status']]);
 
         return back()->with('status', $user->name . ' is now ' . $data['status'] . '.');
+    }
+
+    public function destroyParcel(Parcel $parcel)
+    {
+        foreach ($parcel->documents as $doc) {
+            Storage::delete($doc->file_path);
+        }
+        $parcel->documents()->delete();
+
+        foreach ($parcel->photos as $photo) {
+            Storage::disk('public')->delete($photo->file_path);
+        }
+        $parcel->photos()->delete();
+
+        $parcel->delete();
+
+        return back()->with('status', 'Listing permanently removed by Administrator.');
     }
 
     public function createOfficer()
