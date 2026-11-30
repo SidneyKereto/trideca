@@ -17,8 +17,6 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    public function role() { return $this->belongsTo(Role::class); }
-
     /**
      * Get the attributes that should be cast.
      *
@@ -31,9 +29,28 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    // Role Relationship
+    public function role()
+    {
+        return $this->belongsTo(Role::class);
+    }
+
+    // Seller KYC Identity Profile Relationship
+    public function sellerProfile()
+    {
+        return $this->hasOne(SellerProfile::class);
+    }
+
+    // Seller Land Parcels
     public function parcels()
     {
         return $this->hasMany(Parcel::class, 'seller_id');
     }
-}
 
+    // Officer Verification Reports
+    public function verificationReports()
+    {
+        return $this->hasMany(VerificationReport::class, 'officer_id');
+    }
+}

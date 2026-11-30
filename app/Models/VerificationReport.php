@@ -8,7 +8,7 @@ class VerificationReport extends Model
 {
     protected $guarded = [];
 
-    protected $casts = ['checklist' => 'array'];
+    protected $casts = ['audit_checklist' => 'array'];
 
     public function parcel() { return $this->belongsTo(Parcel::class); }
     public function officer() { return $this->belongsTo(User::class, 'officer_id'); }

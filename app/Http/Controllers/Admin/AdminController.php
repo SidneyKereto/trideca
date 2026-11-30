@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Parcel;
 use App\Models\Role;
+use App\Models\SellerProfile;
 use App\Models\SystemAnnouncement;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -22,6 +23,7 @@ class AdminController extends Controller
             'parcels' => Parcel::count(),
             'approved' => Parcel::where('status', 'Approved')->count(),
             'pending' => Parcel::where('status', 'Pending')->count(),
+            'pending_kyc' => SellerProfile::where('kyc_status', 'Pending')->count(),
         ];
         $activeAnnouncement = SystemAnnouncement::where('is_active', true)->latest()->first();
 
@@ -30,37 +32,77 @@ class AdminController extends Controller
 
     public function users()
     {
-        $users = User::with('role')->latest()->get();
+        $users = User::with(['role', 'sellerProfile'])->latest()->get();
 
         return view('admin.users', compact('users'));
     }
 
+    /**
+     * Account Termination & Activation Toggle
+     */
     public function setStatus(Request $r, User $user)
     {
+        if ($user->id === auth()->id()) {
+            return back()->with('error', 'You cannot suspend or terminate your own account.');
+        }
+
         $data = $r->validate([
             'status' => 'required|in:Active,Suspended',
         ]);
 
         $user->update(['status' => $data['status']]);
 
-        return back()->with('status', $user->name . ' is now ' . $data['status'] . '.');
+        $actionText = $data['status'] === 'Suspended' ? 'terminated/suspended' : 'activated';
+
+        return back()->with('status', "Account for {$user->name} is now {$actionText}.");
     }
 
+    /**
+     * Seller KYC Identity Verification Engine
+     */
+    public function verifyKyc(Request $r, SellerProfile $profile)
+    {
+        $data = $r->validate([
+            'kyc_status' => 'required|in:Verified,Rejected',
+            'kyc_notes' => 'nullable|string|max:500',
+        ]);
+
+        $profile->update([
+            'kyc_status' => $data['kyc_status'],
+            'kyc_notes' => $data['kyc_notes'] ?? null,
+            'verified_at' => $data['kyc_status'] === 'Verified' ? now() : null,
+        ]);
+
+        return back()->with('status', "Seller KYC verification status updated to {$data['kyc_status']}.");
+    }
+
+    /**
+     * Stream Private Seller Identification Documents securely to Admin
+     */
+    public function streamKycDocument(SellerProfile $profile, string $type)
+    {
+        $filePath = match ($type) {
+            'id' => $profile->id_document_path,
+            'kra' => $profile->kra_cert_path,
+            default => null,
+        };
+
+        if (!$filePath || !Storage::disk('local')->exists($filePath)) {
+            abort(404, 'Requested KYC document not found on secure storage.');
+        }
+
+        return response()->file(Storage::disk('local')->path($filePath));
+    }
+
+    /**
+     * Permanent Parcel Purge (Soft Deletes preserving audit integrity)
+     */
     public function destroyParcel(Parcel $parcel)
     {
-        foreach ($parcel->documents as $doc) {
-            Storage::delete($doc->file_path);
-        }
-        $parcel->documents()->delete();
-
-        foreach ($parcel->photos as $photo) {
-            Storage::disk('public')->delete($photo->file_path);
-        }
-        $parcel->photos()->delete();
-
+        // Execute soft delete to keep historical Verification Reports intact
         $parcel->delete();
 
-        return back()->with('status', 'Listing permanently removed by Administrator.');
+        return back()->with('status', 'Listing removed by Administrator. Audit trail preserved.');
     }
 
     public function createOfficer()
@@ -89,7 +131,7 @@ class AdminController extends Controller
             'status' => 'Active',
         ]);
 
-        return redirect()->route('admin.users')->with('status', 'Officer account created.');
+        return redirect()->route('admin.users')->with('status', 'Officer account created successfully.');
     }
 
     public function storeAnnouncement(Request $request)

@@ -101,6 +101,9 @@
                     <!-- Verification Checklists -->
                     <div class="space-y-2 bg-gray-50 p-4 rounded-lg border border-gray-200">
                         <h3 class="text-xs font-bold text-gray-700 mb-2">Audit Compliance Check</h3>
+                        <p class="text-[10px] text-gray-500 mb-3">
+                            All applicable checks and the official search reference are required to approve a parcel. Spousal consent is required for matrimonial ownership.
+                        </p>
                         <label class="flex items-center space-x-2 text-xs text-gray-700 cursor-pointer">
                             <input type="checkbox" name="identity_matches" value="1" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
                             <span>Identity of seller matches uploaded national ID / passport copy.</span>
@@ -109,6 +112,26 @@
                             <input type="checkbox" name="details_consistent" value="1" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
                             <span>Parcel boundaries, size, and county match official survey map records.</span>
                         </label>
+                        <label class="flex items-center space-x-2 text-xs text-gray-700 cursor-pointer">
+                            <input type="checkbox" name="search_verified" value="1" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            <span>Official land search has been verified.</span>
+                        </label>
+                        <label class="flex items-center space-x-2 text-xs text-gray-700 cursor-pointer">
+                            <input type="checkbox" name="green_card_verified" value="1" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            <span>Green card / land register has been verified.</span>
+                        </label>
+                        <label class="flex items-center space-x-2 text-xs text-gray-700 cursor-pointer">
+                            <input type="checkbox" name="spousal_consent_verified" value="1" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            <span>Spousal consent has been verified where applicable.</span>
+                        </label>
+                        <label class="flex items-center space-x-2 text-xs text-gray-700 cursor-pointer">
+                            <input type="checkbox" name="beacons_confirmed" value="1" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            <span>Parcel beacons have been confirmed.</span>
+                        </label>
+                        <label class="flex items-center space-x-2 text-xs text-gray-700 cursor-pointer">
+                            <input type="checkbox" name="encumbrances_checked" value="1" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            <span>Land register has been checked for encumbrances.</span>
+                        </label>
                     </div>
 
                     <!-- Lands Registry Reference Code -->
@@ -116,8 +139,15 @@
                         <label class="block text-xs font-bold text-gray-700 mb-1">
                             Official Search / Registry Reference
                         </label>
-                        <input type="text" name="official_search_result" placeholder="e.g. Lands Registry Ref: REG/2026/894" class="w-full text-xs rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        <input type="text" name="official_search_number" placeholder="e.g. Lands Registry Ref: REG/2026/894" class="w-full text-xs rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                         <p class="text-[10px] text-gray-400 mt-0.5">Reference string generated from ministry land search audit.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">
+                            Surveyor Registration Number
+                        </label>
+                        <input type="text" name="isk_surveyor_reg" placeholder="Optional" class="w-full text-xs rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                     </div>
 
                     <!-- Audit Decision Radios -->

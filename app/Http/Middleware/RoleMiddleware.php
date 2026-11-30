@@ -8,15 +8,39 @@ use Symfony\Component\HttpFoundation\Response;
 
 class RoleMiddleware
 {
-    public function handle(Request $request, Closure $next, string ...$roles): Response
+    /**
+     * Handle an incoming request.
+     */
+    public function handle(Request $request, Closure $next, ...$roles): Response
     {
         $user = $request->user();
-        if (!$user || !in_array($user->role->name, $roles)) {
-            abort(403, 'You are not allowed to access this page.');
+
+        if (!$user) {
+            return redirect()->route('login');
         }
-        if ($user->status !== 'Active') {
-            abort(403, 'Your account is suspended.');
+
+        // 1. Account Status Enforcement (Pending or Suspended Lockout)
+        if (in_array($user->status, ['Pending', 'Suspended'])) {
+            $statusReason = $user->status === 'Pending' 
+                ? 'Your account registration is currently pending verification officer approval.' 
+                : 'Your account has been terminated/suspended by an administrator.';
+
+            auth()->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')->withErrors([
+                'email' => $statusReason,
+            ]);
         }
+
+        // 2. Role Verification with Super Admin Override
+        $userRole = $user->role->name ?? null;
+
+        if (!in_array($userRole, $roles) && $userRole !== 'Super Admin') {
+            abort(403, 'Unauthorized action.');
+        }
+
         return $next($request);
     }
 }

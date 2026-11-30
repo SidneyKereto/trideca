@@ -73,13 +73,22 @@ class AccessTest extends TestCase
             'comments' => 'Title matches the seller ID and the official search is clean.',
             'identity_matches' => '1',
             'details_consistent' => '1',
-            'official_search_result' => 'Search ref LS/2026/8841 - clean',
+            'search_verified' => '1',
+            'green_card_verified' => '1',
+            'beacons_confirmed' => '1',
+            'encumbrances_checked' => '1',
+            'official_search_number' => 'Search ref LS/2026/8841 - clean',
         ])->assertRedirect(route('officer.queue'));
 
         $parcel->refresh();
         $this->assertSame('Approved', $parcel->status);
         $this->assertNotNull($parcel->published_at);
         $this->assertCount(1, $parcel->reports);
+        $this->assertTrue($parcel->reports()->first()->audit_checklist['identity_matches']);
+        $this->assertSame(
+            'Search ref LS/2026/8841 - clean',
+            $parcel->reports()->first()->audit_checklist['official_search_number'],
+        );
 
         // Now public.
         $this->get('/')->assertOk()->assertSee('Prime plot in Kajiado');
@@ -95,6 +104,101 @@ class AccessTest extends TestCase
         $this->actingAs($officer)->post('/officer/review/' . $parcel->id, [
             'decision' => 'Rejected',
             'comments' => 'Second try.',
+        ])->assertStatus(409);
+    }
+
+    public function test_officer_cannot_approve_without_required_verification_checks(): void
+    {
+        $this->seed();
+        $seller = User::where('email', 'seller@trideca.test')->first();
+        $officer = User::where('email', 'officer@trideca.test')->first();
+
+        $parcel = Parcel::create([
+            'seller_id' => $seller->id,
+            'parcel_number' => 'T/3',
+            'title' => 'Unverified plot',
+            'county' => 'Kajiado',
+            'location_description' => 'Z',
+            'description' => 'Parcel created to test approval validation.',
+            'size_acres' => 1,
+            'price' => 1000,
+            'status' => 'Pending',
+        ]);
+
+        $this->actingAs($officer)->post('/officer/review/' . $parcel->id, [
+            'decision' => 'Approved',
+            'comments' => 'Approve this parcel despite missing verification.',
+        ])->assertSessionHasErrors([
+            'identity_matches',
+            'details_consistent',
+            'search_verified',
+            'green_card_verified',
+            'beacons_confirmed',
+            'encumbrances_checked',
+            'official_search_number',
+        ]);
+
+        $this->assertSame('Pending', $parcel->fresh()->status);
+        $this->assertDatabaseCount('verification_reports', 0);
+
+        $parcel->update(['ownership_type' => 'Matrimonial']);
+        $this->actingAs($officer)->post('/officer/review/' . $parcel->id, [
+            'decision' => 'Approved',
+            'comments' => 'All listed checks are complete for this matrimonial parcel.',
+            'identity_matches' => '1',
+            'details_consistent' => '1',
+            'search_verified' => '1',
+            'green_card_verified' => '1',
+            'beacons_confirmed' => '1',
+            'encumbrances_checked' => '1',
+            'official_search_number' => 'LS/2026/8843',
+        ])->assertSessionHasErrors(['spousal_consent_verified']);
+
+        $this->assertSame('Pending', $parcel->fresh()->status);
+        $this->assertDatabaseCount('verification_reports', 0);
+    }
+
+    public function test_officer_can_approve_parcel_after_all_required_checks(): void
+    {
+        $this->seed();
+        $seller = User::where('email', 'seller@trideca.test')->first();
+        $officer = User::where('email', 'officer@trideca.test')->first();
+
+        $parcel = Parcel::create([
+            'seller_id' => $seller->id,
+            'parcel_number' => 'T/4',
+            'title' => 'Verified plot',
+            'county' => 'Kajiado',
+            'location_description' => 'A',
+            'description' => 'Parcel created to test officer approval.',
+            'size_acres' => 1,
+            'price' => 1000,
+            'status' => 'Pending',
+        ]);
+
+        $this->actingAs($officer)->post('/officer/review/' . $parcel->id, [
+            'decision' => 'Approved',
+            'comments' => 'All checks are complete and the search is clear.',
+            'identity_matches' => '1',
+            'details_consistent' => '1',
+            'search_verified' => '1',
+            'green_card_verified' => '1',
+            'beacons_confirmed' => '1',
+            'encumbrances_checked' => '1',
+            'official_search_number' => 'LS/2026/8842',
+        ])->assertRedirect(route('officer.queue'));
+
+        $this->assertSame('Approved', $parcel->fresh()->status);
+        $this->assertNotNull($parcel->fresh()->published_at);
+        $this->assertTrue($parcel->reports()->first()->audit_checklist['identity_matches']);
+        $this->assertSame(
+            'LS/2026/8842',
+            $parcel->reports()->first()->audit_checklist['official_search_number'],
+        );
+
+        $this->actingAs($officer)->post('/officer/review/' . $parcel->id, [
+            'decision' => 'Rejected',
+            'comments' => 'Do not allow a second decision.',
         ])->assertStatus(409);
     }
 

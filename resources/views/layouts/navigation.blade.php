@@ -122,6 +122,31 @@
                 <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                     {{ __('Dashboard') }}
                 </x-responsive-nav-link>
+
+                @if(auth()->user()->role->name === 'Buyer')
+                    <x-responsive-nav-link :href="route('buyer.saved')" :active="request()->routeIs('buyer.saved')">
+                        {{ __('Saved Parcels') }}
+                    </x-responsive-nav-link>
+                @endif
+
+                @if(auth()->user()->role->name === 'Seller')
+                    <x-responsive-nav-link :href="route('seller.parcels.index')" :active="request()->routeIs('seller.parcels.*')">
+                        {{ __('My Parcels') }}
+                    </x-responsive-nav-link>
+                @endif
+
+                @if(auth()->user()->role->name === 'Verification Officer')
+                    <x-responsive-nav-link :href="route('officer.queue')" :active="request()->routeIs('officer.*')">
+                        {{ __('Review Queue') }}
+                    </x-responsive-nav-link>
+                @endif
+
+                @if(auth()->user()->role->name === 'Super Admin')
+                    <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.*')">
+                        {{ __('Admin') }}
+                    </x-responsive-nav-link>
+                @endif
+
                 <x-responsive-nav-link :href="route('notifications.index')" :active="request()->routeIs('notifications.*')">
                     {{ __('Notifications') }}
                 </x-responsive-nav-link>
@@ -162,4 +187,12 @@
         </div>
         @endauth
     </div>
+
+    @if (session('warning'))
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
+            <div class="bg-amber-50 border border-amber-300 text-amber-900 px-4 py-2.5 rounded-lg text-xs font-medium">
+                {{ session('warning') }}
+            </div>
+        </div>
+    @endif
 </nav>
