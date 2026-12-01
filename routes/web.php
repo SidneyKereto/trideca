@@ -33,7 +33,7 @@ Route::middleware(['auth', 'role:Seller', 'seller.verified'])->prefix('seller')-
 
 Route::middleware(['auth', 'role:Verification Officer'])->prefix('officer')->name('officer.')->group(function () {
     Route::get('queue', [ReviewController::class, 'index'])->name('queue');
-    
+
     // Officer Seller KYC Endpoints
     Route::patch('sellers/{profile}/kyc', [ReviewController::class, 'decideSellerKyc'])->name('sellers.kyc');
     Route::get('sellers/{profile}/document/{type}', [ReviewController::class, 'streamSellerDoc'])->name('sellers.kyc.document');
@@ -54,6 +54,7 @@ Route::middleware(['auth', 'role:Super Admin'])->prefix('admin')->name('admin.')
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('users', [AdminController::class, 'users'])->name('users');
     Route::patch('users/{user}/status', [AdminController::class, 'setStatus'])->name('users.status');
+    Route::patch('users/{user}/terminate', [AdminController::class, 'terminateUser'])->name('users.terminate');
     Route::delete('users/{user}', [AdminController::class, 'destroyUser'])->name('users.destroy');
     Route::patch('sellers/{profile}/kyc', [AdminController::class, 'verifyKyc'])->name('sellers.kyc');
     Route::get('sellers/{profile}/document/{type}', [AdminController::class, 'streamKycDocument'])->name('sellers.kyc.document');

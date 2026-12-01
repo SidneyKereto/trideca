@@ -2,7 +2,6 @@
     <div class="py-8 bg-gray-50 min-h-screen">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
 
-            <!-- Hero & Quick Search Block (Figure 4-8) -->
             <div class="bg-white p-8 md:p-10 rounded-xl shadow-sm border border-gray-200 text-center">
                 <h1 class="text-4xl md:text-5xl font-black tracking-tight text-gray-900 leading-tight" style="font-weight: 900;">
                     Buy land with confidence.<br class="hidden sm:inline"> Every parcel is verified.
@@ -46,10 +45,8 @@
                 </form>
             </div>
 
-            <!-- Main Content Area: Sidebar Filters + Parcel Results Grid (Figure 4-8) -->
             <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
 
-                <!-- 1. Left Sidebar Filters (Figure 4-8) -->
                 <div class="lg:col-span-1 bg-white p-5 rounded-lg shadow-sm border border-gray-200 h-fit">
                     <h2 class="font-bold text-gray-900 text-sm border-b pb-2 mb-4">Filters</h2>
 
@@ -99,7 +96,6 @@
                     </form>
                 </div>
 
-                <!-- 2. Verified Parcels Grid Container (Figure 4-8) -->
                 <div class="lg:col-span-3 space-y-4">
                     <div class="flex justify-between items-center bg-white p-4 rounded-lg border border-gray-200">
                         <h2 class="font-bold text-gray-900 text-sm">
@@ -124,7 +120,6 @@
                                                 </div>
                                             @endif
                                             
-                                            <!-- VERIFIED Badge (Figure 4-8) -->
                                             <span class="absolute top-2 left-2 bg-green-100 text-green-900 text-[10px] font-bold px-2 py-0.5 rounded border border-green-400 shadow-sm uppercase tracking-wider" style="font-weight: 800;">
                                                 VERIFIED
                                             </span>
@@ -139,7 +134,6 @@
                                     </div>
 
                                     <div class="p-4 pt-0 space-y-3">
-                                        <!-- Actions Row (Figure 4-8) -->
                                         <div class="grid grid-cols-2 gap-2">
                                             <a href="{{ route('parcels.show', $p) }}" class="text-center bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs py-2 rounded transition">
                                                 View Details
@@ -158,8 +152,6 @@
                                                 </a>
                                             @endauth
                                         </div>
-
-                                        <!-- Verification Trust Tag (Figure 4-8) -->
                                         <p class="text-[10px] text-gray-400 text-center italic border-t pt-2">
                                             Verified by: Verification Officer
                                         </p>

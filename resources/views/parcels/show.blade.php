@@ -10,7 +10,7 @@
 
             <div class="bg-white overflow-hidden shadow-sm rounded-xl border border-gray-200 p-6 md:p-8 space-y-6">
 
-                <!-- 1. Strict Small Horizontal Filmstrip Tray (96px x 96px Thumbnail Strips) -->
+                <!-- 1. Strict Small Horizontal Filmstrip Tray-->
                 <div>
                     <h2 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
                         Parcel Media Gallery (Click thumbnail to expand)

@@ -8,7 +8,7 @@
     <div class="py-8 bg-gray-50 min-h-screen">
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
 
-            <!-- 1. Parcel Meta Information Card (Figure 4-11) -->
+            <!-- 1. Parcel Meta Information Card-->
             <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-4">
                 <div class="flex justify-between items-start border-b border-gray-200 pb-4">
                     <div>
@@ -60,7 +60,7 @@
                 </div>
             </div>
 
-            <!-- 2. Secure Document Verification Downloads (Figure 4-11) -->
+            <!-- 2. Secure Document Verification Downloads-->
             <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-3">
                 <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider border-b pb-2">
                     Submitted Ownership Documents
@@ -83,7 +83,7 @@
                 </div>
             </div>
 
-            <!-- 3. Official Officer Verification Form (Figure 4-11) -->
+            <!-- 3. Official Officer Verification Form-->
             <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-4">
                 <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider border-b pb-2">
                     Official Verification Assessment

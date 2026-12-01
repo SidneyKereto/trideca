@@ -17,7 +17,10 @@ class AdminController extends Controller
 {
     public function dashboard()
     {
-        $counts = Parcel::selectRaw('status, count(*) c')->groupBy('status')->pluck('c', 'status');
+        $counts = Parcel::selectRaw('status, count(*) c')
+            ->groupBy('status')
+            ->pluck('c', 'status');
+
         $stats = [
             'users' => User::count(),
             'parcels' => Parcel::count(),
@@ -25,7 +28,10 @@ class AdminController extends Controller
             'pending' => Parcel::where('status', 'Pending')->count(),
             'pending_kyc' => SellerProfile::where('kyc_status', 'Pending')->count(),
         ];
-        $activeAnnouncement = SystemAnnouncement::where('is_active', true)->latest()->first();
+
+        $activeAnnouncement = SystemAnnouncement::where('is_active', true)
+            ->latest()
+            ->first();
 
         return view('admin.dashboard', compact('counts', 'stats', 'activeAnnouncement'));
     }
@@ -38,7 +44,7 @@ class AdminController extends Controller
     }
 
     /**
-     * Account Termination & Activation Toggle
+     * Account Activation & Suspension Toggle.
      */
     public function setStatus(Request $r, User $user)
     {
@@ -52,13 +58,27 @@ class AdminController extends Controller
 
         $user->update(['status' => $data['status']]);
 
-        $actionText = $data['status'] === 'Suspended' ? 'terminated/suspended' : 'activated';
+        $actionText = $data['status'] === 'Suspended' ? 'suspended' : 'activated';
 
         return back()->with('status', "Account for {$user->name} is now {$actionText}.");
     }
 
     /**
-     * Seller KYC Identity Verification Engine
+     * Account Permanent Termination.
+     */
+    public function terminateUser(User $user)
+    {
+        if ($user->id === auth()->id()) {
+            return back()->with('error', 'You cannot terminate your own account.');
+        }
+
+        $user->update(['status' => 'Terminated']);
+
+        return back()->with('status', "Account for {$user->name} has been permanently terminated.");
+    }
+
+    /**
+     * Seller KYC Identity Verification Engine.
      */
     public function verifyKyc(Request $r, SellerProfile $profile)
     {
@@ -77,7 +97,7 @@ class AdminController extends Controller
     }
 
     /**
-     * Stream Private Seller Identification Documents securely to Admin
+     * Stream Private Seller Identification Documents securely to Admin.
      */
     public function streamKycDocument(SellerProfile $profile, string $type)
     {
@@ -87,7 +107,7 @@ class AdminController extends Controller
             default => null,
         };
 
-        if (!$filePath || !Storage::disk('local')->exists($filePath)) {
+        if (! $filePath || ! Storage::disk('local')->exists($filePath)) {
             abort(404, 'Requested KYC document not found on secure storage.');
         }
 
@@ -95,7 +115,7 @@ class AdminController extends Controller
     }
 
     /**
-     * Permanent Parcel Purge (Soft Deletes preserving audit integrity)
+     * Permanent Parcel Purge (Soft Deletes preserving audit integrity).
      */
     public function destroyParcel(Parcel $parcel)
     {
@@ -131,32 +151,8 @@ class AdminController extends Controller
             'status' => 'Active',
         ]);
 
-        return redirect()->route('admin.users')->with('status', 'Officer account created successfully.');
-    }
-
-    public function storeAnnouncement(Request $request)
-    {
-        $request->validate([
-            'message' => 'required|string|max:500',
-            'type' => 'required|in:info,warning,danger',
-        ]);
-
-        SystemAnnouncement::where('is_active', true)->update(['is_active' => false]);
-
-        SystemAnnouncement::create([
-            'message' => $request->message,
-            'type' => $request->type,
-            'is_active' => true,
-            'created_by' => auth()->id(),
-        ]);
-
-        return back()->with('status', 'Platform announcement broadcasted successfully!');
-    }
-
-    public function dismissAnnouncement(SystemAnnouncement $announcement)
-    {
-        $announcement->update(['is_active' => false]);
-
-        return back()->with('status', 'Announcement deactivated.');
+        return redirect()
+            ->route('admin.users')
+            ->with('status', "Account created for {$data['name']}.");
     }
 }

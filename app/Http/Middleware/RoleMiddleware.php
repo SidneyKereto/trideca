@@ -19,11 +19,13 @@ class RoleMiddleware
             return redirect()->route('login');
         }
 
-        // 1. Account Status Enforcement (Pending or Suspended Lockout)
-        if (in_array($user->status, ['Pending', 'Suspended'])) {
-            $statusReason = $user->status === 'Pending' 
-                ? 'Your account registration is currently pending verification officer approval.' 
-                : 'Your account has been terminated/suspended by an administrator.';
+        // 1. Account Status Enforcement (Pending, Suspended, or Terminated Lockout)
+        if (in_array($user->status, ['Pending', 'Suspended', 'Terminated'])) {
+            $statusReason = match ($user->status) {
+                'Pending' => 'Your account registration is currently pending verification officer approval.',
+                'Terminated' => 'Your account has been permanently terminated by an administrator.',
+                default => 'Your account has been suspended by an administrator.',
+            };
 
             auth()->logout();
             $request->session()->invalidate();
