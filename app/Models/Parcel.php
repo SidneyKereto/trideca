@@ -13,19 +13,20 @@ class Parcel extends Model
     public function seller() { return $this->belongsTo(User::class, 'seller_id'); }
     public function documents() { return $this->hasMany(Document::class); }
     public function reports() { return $this->hasMany(VerificationReport::class); }
+    public function verificationReports() { return $this->hasMany(VerificationReport::class); }
     public function inquiries() { return $this->hasMany(Inquiry::class); }
     public function savedBy() { return $this->hasMany(SavedParcel::class); }
-    
-    public function photos()
-{
-    return $this->hasMany(ParcelPhoto::class);
-}
 
-public function primaryPhoto()
-{
-    return $this->hasOne(ParcelPhoto::class)->ofMany([
-        'is_primary' => 'max',
-        'id' => 'min',
-    ]);
-}
+    public function photos()
+    {
+        return $this->hasMany(ParcelPhoto::class);
+    }
+
+    public function primaryPhoto()
+    {
+        return $this->hasOne(ParcelPhoto::class)->ofMany([
+            'is_primary' => 'max',
+            'id' => 'min',
+        ]);
+    }
 }

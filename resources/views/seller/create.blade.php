@@ -64,7 +64,7 @@
                             2. Location & Financial Parameters
                         </h2>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div>
                                 <label class="block text-xs font-bold text-gray-700 mb-1">County *</label>
                                 <input type="text" name="county" list="kenya-counties-seller" value="{{ old('county') }}" placeholder="Type to filter county..." class="w-full text-xs rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" required>
@@ -87,6 +87,16 @@
                             <div>
                                 <label class="block text-xs font-bold text-gray-700 mb-1">Specific Location / Area *</label>
                                 <input type="text" name="location_description" placeholder="e.g. Kitengela Acacia, near New Valley" value="{{ old('location_description') }}" class="w-full text-xs rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" required>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Land Use / Zoning Category *</label>
+                                <select name="zoning_type" class="w-full text-xs rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" required>
+                                    <option value="">-- Select Category --</option>
+                                    <option value="Residential" {{ old('zoning_type') === 'Residential' ? 'selected' : '' }}>Residential</option>
+                                    <option value="Agricultural" {{ old('zoning_type') === 'Agricultural' ? 'selected' : '' }}>Agricultural</option>
+                                    <option value="Commercial" {{ old('zoning_type') === 'Commercial' ? 'selected' : '' }}>Commercial</option>
+                                </select>
                             </div>
                         </div>
 

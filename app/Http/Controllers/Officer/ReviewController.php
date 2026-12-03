@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Officer;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\Document;
 use App\Models\Parcel;
-use App\Models\ParcelDocument;
 use App\Models\SellerProfile;
 use App\Models\UserNotification;
 use App\Models\VerificationReport;
@@ -104,7 +104,7 @@ class ReviewController extends Controller
     /**
      * Securely Stream Private Land Ownership Documents for Inspection.
      */
-    public function document(ParcelDocument $document)
+    public function document(Document $document)
     {
         if (!Storage::disk('local')->exists($document->file_path)) {
             abort(404, 'Requested parcel verification document not found on secure storage.');

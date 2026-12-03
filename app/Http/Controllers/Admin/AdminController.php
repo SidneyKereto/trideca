@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\Parcel;
 use App\Models\Role;
 use App\Models\SellerProfile;
 use App\Models\SystemAnnouncement;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules;
@@ -34,6 +36,52 @@ class AdminController extends Controller
             ->first();
 
         return view('admin.dashboard', compact('counts', 'stats', 'activeAnnouncement'));
+    }
+
+    public function storeAnnouncement(Request $request)
+    {
+        $data = $request->validate([
+            'message' => ['required', 'string', 'max:2000'],
+            'type' => ['required', 'in:info,warning,danger'],
+        ]);
+
+        DB::transaction(function () use ($data, $request) {
+            SystemAnnouncement::where('is_active', true)->update(['is_active' => false]);
+
+            $announcement = SystemAnnouncement::create([
+                'message' => $data['message'],
+                'type' => $data['type'],
+                'is_active' => true,
+                'created_by' => $request->user()->id,
+            ]);
+
+            if (class_exists(AuditLog::class)) {
+                AuditLog::create([
+                    'user_id' => $request->user()->id,
+                    'action' => 'announcement_published',
+                    'details' => "Published {$announcement->type} system announcement #{$announcement->id}.",
+                ]);
+            }
+        });
+
+        return back()->with('status', 'Broadcast notice published.');
+    }
+
+    public function dismissAnnouncement(Request $request, SystemAnnouncement $announcement)
+    {
+        DB::transaction(function () use ($announcement, $request) {
+            $announcement->update(['is_active' => false]);
+
+            if (class_exists(AuditLog::class)) {
+                AuditLog::create([
+                    'user_id' => $request->user()->id,
+                    'action' => 'announcement_dismissed',
+                    'details' => "Dismissed system announcement #{$announcement->id}.",
+                ]);
+            }
+        });
+
+        return back()->with('status', 'Active broadcast notice taken down.');
     }
 
     public function users()

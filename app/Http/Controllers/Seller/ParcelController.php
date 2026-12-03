@@ -29,13 +29,13 @@ class ParcelController extends Controller
         }
 
         // Delete associated document files from storage
-        foreach ($parcel->documents as $doc) {
+        foreach ($parcel->documents as$doc) {
             Storage::delete($doc->file_path);
         }
         $parcel->documents()->delete();
 
         // Delete associated photo files from public storage
-        foreach ($parcel->photos as $photo) {
+        foreach ($parcel->photos as$photo) {
             Storage::disk('public')->delete($photo->file_path);
         }
         $parcel->photos()->delete();
@@ -48,11 +48,12 @@ class ParcelController extends Controller
 
     public function store(Request $r)
     {
-        $validated = $r->validate([
+        $validated =$r->validate([
             'parcel_number' => 'required|unique:parcels',
             'title' => 'required|max:150',
             'county' => 'required|max:50',
             'location_description' => 'required|max:255',
+            'zoning_type' => 'required|string|in:Residential,Agricultural,Commercial',
             'size_acres' => 'required|numeric|min:0.01',
             'price' => 'required|numeric|min:1',
             'description' => 'nullable',
@@ -65,29 +66,28 @@ class ParcelController extends Controller
             'photos.*' => 'image|mimes:jpeg,jpg,png,webp|max:5120',
         ]);
 
-        $photos = $r->file('photos');
-        $titleDeed = $r->file('title_deed');
-        $surveyMap = $r->file('survey_map');
-        $identification = $r->file('identification');
+        $photos =$r->file('photos');
+        $titleDeed =$r->file('title_deed');
+        $surveyMap =$r->file('survey_map');
+        $identification =$r->file('identification');
 
-        unset($validated['title_deed'], $validated['survey_map'], $validated['identification'], $validated['photos']);
+        unset($validated['title_deed'],$validated['survey_map'], $validated['identification'],$validated['photos']);
 
-        DB::transaction(function () use ($validated, $titleDeed, $surveyMap, $identification, $photos) {
+        DB::transaction(function () use ($validated, $titleDeed,$surveyMap, $identification,$photos) {
             $parcel = Auth::user()->parcels()->create(array_merge($validated, [
                 'status' => 'Pending',
                 'submitted_at' => now(),
             ]));
 
             $parcel->documents()->createMany([
-                ['doc_type' => 'title_deed', 'file_path' => $titleDeed->store('private/documents/' . $parcel->id)],
-                ['doc_type' => 'survey_map', 'file_path' => $surveyMap->store('private/documents/' . $parcel->id)],
-                ['doc_type' => 'identification', 'file_path' => $identification->store('private/documents/' . $parcel->id)],
+                ['doc_type' => 'title_deed', 'file_path' => $titleDeed->store('private/documents/' .$parcel->id)],
+                ['doc_type' => 'survey_map', 'file_path' => $surveyMap->store('private/documents/' .$parcel->id)],
+                ['doc_type' => 'identification', 'file_path' => $identification->store('private/documents/' .$parcel->id)],
             ]);
 
             if ($photos) {
-                foreach ($photos as $index => $photoFile) {
-                    $path = $photoFile->store('parcels/photos/' . $parcel->id, 'public');
-                    $parcel->photos()->create([
+                foreach ($photos as $index =>$photoFile) {
+                    $path =$photoFile->store('parcels/photos/' . $parcel->id, 'public');$parcel->photos()->create([
                         'file_path' => $path,
                         'is_primary' => $index === 0,
                     ]);

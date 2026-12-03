@@ -41,18 +41,28 @@ class ParcelInteractionController extends Controller
             'message' => 'required|string|max:1000',
         ]);
 
+        $buyer = $r->user();
+
         Inquiry::create([
             'parcel_id' => $parcel->id,
-            'buyer_id' => auth()->id(),
+            'buyer_id' => $buyer->id,
             'message' => $data['message'],
             'status' => 'New',
         ]);
 
-        UserNotification::create([
-            'user_id' => $parcel->seller_id,
-            'message' => 'New inquiry on parcel ' . $parcel->parcel_number,
+        $contactParts = array_filter([
+            "Buyer: {$buyer->name}",
+            "Email: {$buyer->email}",
+            !empty($buyer->phone) ? "Phone: {$buyer->phone}" : null,
         ]);
 
-        return back()->with('status', 'Inquiry sent to the seller.');
+        $contactSummary = implode(' | ', $contactParts);
+
+        UserNotification::create([
+            'user_id' => $parcel->seller_id,
+            'message' => "New inquiry on parcel {$parcel->parcel_number} ({$parcel->title}) — {$contactSummary} — \"{$data['message']}\"",
+        ]);
+
+        return back()->with('status', 'Inquiry sent to the seller with your contact details.');
     }
 }

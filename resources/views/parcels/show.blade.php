@@ -8,6 +8,19 @@
     <div class="py-8 bg-gray-50 min-h-screen" x-data="{ activeImage: null }">
         <div class="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-6">
 
+            <!-- Flash Status Messages -->
+            @if(session('status'))
+                <div class="p-4 bg-green-50 border border-green-300 text-green-900 rounded-lg text-xs font-bold shadow-sm">
+                    {{ session('status') }}
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div class="p-4 bg-red-50 border border-red-300 text-red-900 rounded-lg text-xs font-bold shadow-sm">
+                    {{ session('error') }}
+                </div>
+            @endif
+
             <div class="bg-white overflow-hidden shadow-sm rounded-xl border border-gray-200 p-6 md:p-8 space-y-6">
 
                 <!-- 1. Strict Small Horizontal Filmstrip Tray-->
@@ -68,9 +81,22 @@
                             VERIFIED PARCEL
                         </span>
                         
-                        <span class="text-xs text-gray-500">
-                            Published: {{ $parcel->published_at?->format('M d, Y') ?? 'Recently' }}
-                        </span>
+                        <div class="flex items-center space-x-3">
+                            @auth
+                                @if(auth()->user()->role->name === 'Buyer')
+                                    <form action="{{ route('parcels.save', $parcel) }}" method="POST" class="inline">
+                                        @csrf
+                                        <button type="submit" class="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 text-xs font-bold px-3 py-1.5 rounded-lg transition shadow-sm inline-flex items-center space-x-1">
+                                            <span>🔖 Bookmark / Save</span>
+                                        </button>
+                                    </form>
+                                @endif
+                            @endauth
+
+                            <span class="text-xs text-gray-500">
+                                Published: {{ $parcel->published_at?->format('M d, Y') ?? 'Recently' }}
+                            </span>
+                        </div>
                     </div>
 
                     <div>
@@ -151,7 +177,52 @@
                     </div>
                 @endif
 
-                <!-- 5. Administrative Post-Approval Takedown Controls -->
+                <!-- 5. Buyer Contact & Inquiry Form -->
+                @auth
+                    @if(auth()->user()->role->name === 'Buyer')
+                        <div class="border-t border-gray-200 pt-6">
+                            <div class="bg-gray-50 border border-gray-300 rounded-xl p-6 space-y-4 shadow-sm">
+                                <div class="border-b border-gray-200 pb-3">
+                                    <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider flex items-center space-x-1">
+                                        <span>✉️ Direct Buyer Inquiry to Verified Seller</span>
+                                    </h3>
+                                    <p class="text-xs text-gray-500 mt-0.5">
+                                        Send a private inquiry or site visit request regarding LR #{{ $parcel->parcel_number }}.
+                                    </p>
+                                </div>
+
+                                <form action="{{ route('parcels.inquire', $parcel) }}" method="POST" class="space-y-4">
+                                    @csrf
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">
+                                            Message or Purchase Expression of Interest *
+                                        </label>
+                                        <textarea name="message" 
+                                                  rows="3" 
+                                                  class="w-full text-xs rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" 
+                                                  required 
+                                                  placeholder="Hello, I am interested in viewing this land parcel. Please get in touch with available schedule times."></textarea>
+                                    </div>
+
+                                    <div class="flex justify-end">
+                                        <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-5 py-2.5 rounded-lg transition shadow-sm uppercase tracking-wider">
+                                            Send Inquiry to Seller
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    @endif
+                @else
+                    <div class="border-t border-gray-200 pt-6">
+                        <div class="bg-yellow-50 border border-yellow-200 p-4 rounded-xl text-xs text-yellow-800 font-semibold flex justify-between items-center">
+                            <span>Log in as a Buyer account to send private inquiries or save this parcel.</span>
+                            <a href="{{ route('login') }}" class="bg-yellow-700 text-white px-3 py-1.5 rounded-md text-xs font-bold hover:bg-yellow-800 transition">Log In</a>
+                        </div>
+                    </div>
+                @endauth
+
+                <!-- 6. Administrative Post-Approval Takedown Controls -->
                 @auth
                     @if(in_array(auth()->user()->role->name, ['Verification Officer', 'Super Admin']))
                         <div class="border-t border-red-200 pt-6">
