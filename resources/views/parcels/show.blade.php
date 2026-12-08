@@ -40,7 +40,7 @@
                                          style="width: 96px; height: 96px; object-fit: cover;"
                                          class="group-hover:scale-105 transition duration-200">
                                     <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
-                                        <span class="text-white text-[10px] font-bold bg-black/80 px-1.5 py-0.5 rounded">🔍 View</span>
+                                        <span class="text-white text-[10px] font-bold bg-black/80 px-1.5 py-0.5 rounded"> View</span>
                                     </div>
                                 </div>
                             @endforeach
@@ -67,7 +67,7 @@
                     
                     <div class="relative max-w-4xl w-full max-h-[90vh] flex flex-col items-center">
                         <button @click="activeImage = null" class="absolute -top-10 right-0 text-white font-bold text-sm bg-gray-800/80 hover:bg-gray-700 px-3 py-1 rounded-lg">
-                            ✕ Close (ESC)
+                            Close
                         </button>
                         
                         <img :src="activeImage" class="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl border border-gray-700">
@@ -87,7 +87,7 @@
                                     <form action="{{ route('parcels.save', $parcel) }}" method="POST" class="inline">
                                         @csrf
                                         <button type="submit" class="bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 text-xs font-bold px-3 py-1.5 rounded-lg transition shadow-sm inline-flex items-center space-x-1">
-                                            <span>🔖 Bookmark / Save</span>
+                                            <span> Bookmark / Save</span>
                                         </button>
                                     </form>
                                 @endif
@@ -104,7 +104,7 @@
                             {{ $parcel->title }}
                         </h1>
                         <p class="text-sm text-gray-600 mt-1 font-medium">
-                            📍 {{ $parcel->location_description }}, {{ $parcel->county }} County
+                             {{ $parcel->location_description }}, {{ $parcel->county }} County
                         </p>
                     </div>
 
@@ -156,7 +156,7 @@
                         <div class="bg-blue-50 border border-blue-200 rounded-xl p-5 space-y-3">
                             <div class="flex justify-between items-center border-b border-blue-200 pb-2">
                                 <h2 class="text-xs font-extrabold text-blue-900 uppercase tracking-wider flex items-center space-x-1">
-                                    <span>🛡️ Official Verification Audit Trail</span>
+                                    <span>Official Verification Audit Trail</span>
                                 </h2>
                                 <span class="bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase">
                                     Status: {{ $report->decision }}
@@ -184,7 +184,7 @@
                             <div class="bg-gray-50 border border-gray-300 rounded-xl p-6 space-y-4 shadow-sm">
                                 <div class="border-b border-gray-200 pb-3">
                                     <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider flex items-center space-x-1">
-                                        <span>✉️ Direct Buyer Inquiry to Verified Seller</span>
+                                        <span> Direct Buyer Inquiry to Verified Seller</span>
                                     </h3>
                                     <p class="text-xs text-gray-500 mt-0.5">
                                         Send a private inquiry or site visit request regarding LR #{{ $parcel->parcel_number }}.

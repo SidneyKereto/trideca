@@ -226,7 +226,7 @@
                 <div class="bg-white rounded-2xl max-w-xl w-full p-6 space-y-5 shadow-2xl border border-gray-200" @click.away="kycModalOpen = false">
                     <div class="flex justify-between items-center border-b border-gray-200 pb-3">
                         <h3 class="text-base font-extrabold text-gray-900">Seller KYC Document Verification</h3>
-                        <button type="button" @click="kycModalOpen = false" class="text-gray-400 hover:text-gray-600 font-bold text-lg">✕</button>
+                        <button type="button" @click="kycModalOpen = false" class="text-gray-400 hover:text-gray-600 font-bold text-lg"></button>
                     </div>
 
                     <template x-if="selectedProfile">

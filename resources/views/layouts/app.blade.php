@@ -31,7 +31,6 @@
             @if($activeAnnouncement)
                 <div class="w-full text-xs font-bold py-2.5 px-4 shadow-sm border-b transition flex items-center justify-between {{ $bannerClasses }}">
                     <div class="max-w-7xl mx-auto flex items-center space-x-2">
-                        <span>📢</span>
                         <span>{{ $activeAnnouncement->message }}</span>
                     </div>
 

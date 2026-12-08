@@ -39,7 +39,7 @@
             <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-4">
                 <div class="flex justify-between items-center border-b pb-3">
                     <div>
-                        <h2 class="font-bold text-gray-900 text-sm">📢 Broadcast Platform Notice</h2>
+                        <h2 class="font-bold text-gray-900 text-sm"> Broadcast Platform Notice</h2>
                         <p class="text-xs text-gray-500">Publish system maintenance alerts or updates across all platform pages.</p>
                     </div>
                     @if(isset($activeAnnouncement) && $activeAnnouncement)
@@ -102,7 +102,7 @@
                         <p class="text-[10px] text-gray-400 mt-0.5">Sellers, Buyers & Officers</p>
                     </div>
                     <div class="bg-blue-50 text-blue-700 p-3 rounded-lg font-bold text-sm">
-                        👥
+                        
                     </div>
                 </div>
 
@@ -112,8 +112,7 @@
                         <p class="text-2xl font-black text-gray-900 mt-1" style="font-weight: 900;">{{ number_format($stats['parcels']) }}</p>
                         <p class="text-[10px] text-gray-400 mt-0.5">Submitted platform listings</p>
                     </div>
-                    <div class="bg-gray-100 text-gray-700 p-3 rounded-lg font-bold text-sm">
-                        🗺️
+                    <div class="bg-gray-100 text-gray-700 p-3 rounded-lg font-bold text-sm">                      
                     </div>
                 </div>
 
@@ -124,7 +123,6 @@
                         <p class="text-[10px] text-gray-400 mt-0.5">Live on Marketplace</p>
                     </div>
                     <div class="bg-green-50 text-green-700 p-3 rounded-lg font-bold text-sm">
-                        ✅
                     </div>
                 </div>
 
@@ -135,7 +133,6 @@
                         <p class="text-[10px] text-gray-400 mt-0.5">Awaiting Review Officer</p>
                     </div>
                     <div class="bg-yellow-50 text-yellow-700 p-3 rounded-lg font-bold text-sm">
-                        ⏳
                     </div>
                 </div>
             </div>

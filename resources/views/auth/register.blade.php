@@ -48,7 +48,7 @@
             <!-- Dynamic Seller Statutory KYC Section -->
             <div x-show="accountType === 'Seller'" x-cloak class="p-4 bg-amber-50/60 border border-amber-200 rounded-lg space-y-3">
                 <div class="text-[11px] font-extrabold text-amber-900 uppercase tracking-wider border-b border-amber-200 pb-1">
-                    🛡️ Statutory Identity Verification (Required for Sellers)
+                     Statutory Identity Verification (Required for Sellers)
                 </div>
 
                 <!-- ID Type & ID Number -->
