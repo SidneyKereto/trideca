@@ -23,7 +23,7 @@ Unverified seller accounts and unapproved land parcels are strictly isolated fro
 
 - **Framework:** Laravel 13.x (PHP 8.5)
 - **Authentication & Frontend:** Laravel Breeze, Blade Templates, Alpine.js, Tailwind CSS (via Vite)
-- **Database:** MySQL 8.x (Local development via XAMPP) / SQLite (Testing)
+- **Database:** MySQL 8.6, Maria DB version 10.11.16 via XAMPP (Local development via XAMPP) / SQLite (Testing)
 
 ---
 
